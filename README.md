@@ -1,92 +1,202 @@
-# 🧠 Natural Language Processing (NLP)
+# 🎭 NLP Emotion Detection using TF-IDF & Logistic Regression
 
-This repository contains my learning journey, projects, and implementations in **Natural Language Processing (NLP)** using Python and popular machine learning libraries. It covers the complete NLP pipeline, from text preprocessing to building and evaluating machine learning and deep learning models for text classification and other language understanding tasks.
-
-## 📌 Topics Covered
-
-* Text Cleaning and Preprocessing
-* Tokenization
-* Stopword Removal
-* Stemming and Lemmatization
-* Part-of-Speech (POS) Tagging
-* Named Entity Recognition (NER)
-* Bag of Words (BoW)
-* TF-IDF Vectorization
-* N-Grams
-* Word Embeddings (Word2Vec, GloVe, FastText)
-* Sentiment Analysis
-* Text Classification
-* Spam Detection
-* Feature Engineering for Text Data
-* Machine Learning Models
-
-  * Naive Bayes
-  * Logistic Regression
-  * Support Vector Machine (SVM)
-  * Random Forest
-* Deep Learning for NLP
-
-  * RNN
-  * LSTM
-  * GRU
-* Transformer Models
-
-  * BERT
-  * RoBERTa
-  * DistilBERT
-* Model Evaluation and Performance Metrics
-
-## 🛠️ Technologies Used
-
-* Python
-* NumPy
-* Pandas
-* Matplotlib
-* Seaborn
-* Scikit-learn
-* NLTK
-* spaCy
-* Gensim
-* TensorFlow / Keras
-* PyTorch
-* Hugging Face Transformers
-
-## 📂 Repository Structure
-
-```text
-NLP/
-│── Data/
-│── Notebooks/
-│── Models/
-│── Datasets/
-│── Images/
-│── README.md
-```
-
-## 🎯 Learning Objectives
-
-* Understand the fundamentals of Natural Language Processing.
-* Learn different text preprocessing techniques.
-* Convert textual data into numerical representations.
-* Build machine learning and deep learning models for NLP tasks.
-* Explore transformer-based architectures for state-of-the-art language understanding.
-* Work on real-world NLP datasets and applications.
-
-## 🚀 Future Improvements
-
-* Question Answering Systems
-* Text Summarization
-* Machine Translation
-* Chatbots and Conversational AI
-* Large Language Models (LLMs)
-* Retrieval-Augmented Generation (RAG)
-* Fine-tuning Transformer Models
-* Prompt Engineering
-
-## ⭐ Contributing
-
-Contributions, suggestions, and improvements are welcome. Feel free to fork this repository, open issues, and submit pull requests.
+A Machine Learning-based **Natural Language Processing (NLP)** project that predicts the emotion expressed in a sentence using **TF-IDF Vectorization** and **Logistic Regression**. The application features an interactive **Streamlit** web interface for real-time emotion detection.
 
 ---
 
-**If you find this repository helpful, don't forget to ⭐ star the repository!**
+## 📌 Project Overview
+
+This project classifies user-entered text into one of the following emotions:
+
+* 😢 Sadness
+* 😠 Anger
+* ❤️ Love
+* 😲 Surprise
+* 😨 Fear
+* 😄 Joy
+
+The model is trained on approximately **16,000 labeled text samples** and follows the same preprocessing pipeline during both training and prediction to ensure consistent results.
+
+---
+
+## 🚀 Features
+
+* 🎭 Detects emotions from user text
+* 🧹 Automatic text preprocessing
+* 📊 Displays prediction confidence for each emotion
+* 📈 Interactive confidence chart
+* 💻 Modern Streamlit web interface
+* ⚡ Fast real-time predictions
+* 🧠 Uses a trained Machine Learning model
+
+---
+
+## 🛠 Technologies Used
+
+* Python
+* Streamlit
+* Scikit-learn
+* NLTK
+* Pandas
+* NumPy
+* Joblib
+
+---
+
+## 📂 Project Structure
+
+```text
+Emotion-Detection/
+│
+├── app.py                     # Streamlit application
+├── NLP.ipynb                  # Model training notebook
+├── model.pkl                  # Trained Logistic Regression model
+├── tfidf_vectorizer.pkl       # TF-IDF Vectorizer
+├── requirements.txt
+├── README.md
+└── Dataset/
+```
+
+---
+
+## 🔄 Workflow
+
+1. User enters a sentence.
+2. Text preprocessing:
+
+   * Convert to lowercase
+   * Remove punctuation
+   * Remove numbers
+   * Remove non-ASCII characters
+   * Remove stopwords
+3. TF-IDF converts text into numerical features.
+4. Logistic Regression predicts the emotion.
+5. Streamlit displays:
+
+   * Predicted emotion
+   * Confidence scores
+   * Confidence chart
+
+---
+
+## 🧹 Text Preprocessing
+
+The preprocessing pipeline includes:
+
+* Lowercase conversion
+* Punctuation removal
+* Number removal
+* Non-ASCII character removal
+* Stopword removal using NLTK
+* Tokenization
+
+---
+
+## 🧠 Machine Learning Model
+
+**Algorithm:** Logistic Regression
+
+**Feature Extraction:** TF-IDF Vectorization
+
+### Predicted Classes
+
+| Label | Emotion  |
+| ----- | -------- |
+| 0     | Sadness  |
+| 1     | Anger    |
+| 2     | Love     |
+| 3     | Surprise |
+| 4     | Fear     |
+| 5     | Joy      |
+
+---
+
+## 📦 Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/your-username/Emotion-Detection.git
+```
+
+Move into the project directory:
+
+```bash
+cd Emotion-Detection
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## ▶️ Run the Application
+
+```bash
+streamlit run app.py
+```
+
+The application will automatically open in your browser.
+
+---
+
+## 📸 Application Preview
+
+The Streamlit application provides:
+
+* Text input area
+* Emotion prediction button
+* Colorful prediction card
+* Emotion confidence chart
+* Preprocessed text viewer
+
+---
+
+## 📊 Example
+
+**Input**
+
+```text
+I am extremely happy today because I got my dream job!
+```
+
+**Prediction**
+
+```text
+Emotion: Joy 😄
+```
+
+---
+
+## 📈 Future Improvements
+
+* Deep Learning models (LSTM/BiLSTM)
+* BERT or RoBERTa transformer models
+* Multi-language emotion detection
+* Speech emotion recognition
+* REST API deployment
+* Docker support
+* Cloud deployment (AWS, Azure, GCP)
+
+---
+
+## 👨‍💻 Author
+
+**Harshith Chitluri**
+
+AI & Machine Learning Enthusiast
+
+GitHub: https://github.com/your-username
+
+LinkedIn: https://linkedin.com/in/your-profile
+
+---
+
+## ⭐ If you found this project useful
+
+Please consider giving this repository a ⭐ on GitHub!
+
+It motivates me to build more AI and Machine Learning projects.
