@@ -1,4 +1,4 @@
-# 🎭 NLP Emotion Detection using TF-IDF & Logistic Regression
+#  🎭 NLP Emotion Detection using TF-IDF & Logistic Regression
 
 A Machine Learning-based **Natural Language Processing (NLP)** project that predicts the emotion expressed in a sentence using **TF-IDF Vectorization** and **Logistic Regression**. The application features an interactive **Streamlit** web interface for real-time emotion detection.
 
