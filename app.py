@@ -1,215 +1,58 @@
-"""
-Emotion Detection App
-----------------------
-Streamlit UI for the TF-IDF + Logistic Regression text-emotion classifier
-trained in NLP.ipynb (model.pkl + tfidf_vectorizer.pkl).
+"""Streamlit demo for the six-class text emotion classifier."""
+import json
 
-Run with:
-    streamlit run app.py
-"""
-
-import string
-
-import joblib
-import nltk
 import pandas as pd
 import streamlit as st
 
-# ------------------------------------------------------------------
-# Page config (must be the first Streamlit call)
-# ------------------------------------------------------------------
-st.set_page_config(
-    page_title="Emotion Detector",
-    page_icon="🎭",
-    layout="centered",
-)
+from emotion import ROOT, load_pipeline, predict_emotion
 
-# ------------------------------------------------------------------
-# One-time NLTK setup (stopwords + tokenizer data)
-# ------------------------------------------------------------------
+st.set_page_config(page_title="Text Emotion Detector", page_icon="💬", layout="centered")
+st.title("💬 Text Emotion Detector")
+st.write("Explore how a text classifier predicts one of six emotion labels.")
+st.caption("Educational demonstration of expressed emotion in English text; not an assessment of a person's feelings or mental health.")
+
+
 @st.cache_resource
-def setup_nltk():
-    for pkg in ["punkt", "punkt_tab", "stopwords"]:
-        try:
-            nltk.data.find(
-                f"tokenizers/{pkg}" if "punkt" in pkg else f"corpora/{pkg}"
-            )
-        except LookupError:
-            nltk.download(pkg, quiet=True)
-    from nltk.corpus import stopwords
-
-    return set(stopwords.words("english"))
+def model():
+    return load_pipeline()
 
 
-STOP_WORDS = setup_nltk()
-
-# ------------------------------------------------------------------
-# Load model + vectorizer (cached so they only load once)
-# ------------------------------------------------------------------
-@st.cache_resource
-def load_artifacts():
-    model = joblib.load("model.pkl")
-    vectorizer = joblib.load("tfidf_vectorizer.pkl")
-    return model, vectorizer
+def clear():
+    st.session_state["sentence"] = ""
 
 
-model, vectorizer = load_artifacts()
+try:
+    pipeline = model()
+except (OSError, ValueError, ImportError) as exc:
+    st.error("Model unavailable. Run python train.py in the project directory with the pinned dependencies.")
+    st.stop()
 
-# Label mapping used during training (order of first appearance in train.txt)
-EMOTION_LABELS = {
-    0: "sadness",
-    1: "anger",
-    2: "love",
-    3: "surprise",
-    4: "fear",
-    5: "joy",
-}
+sentence = st.text_area("Enter your text", key="sentence", height=120, max_chars=5000,
+                        placeholder="e.g. I feel delighted about my new project!")
+left, right = st.columns(2)
+detect = left.button("Detect emotion", type="primary", width="stretch")
+right.button("Clear", on_click=clear, width="stretch")
 
-EMOTION_EMOJI = {
-    "sadness": "😢",
-    "anger": "😠",
-    "love": "❤️",
-    "surprise": "😲",
-    "fear": "😨",
-    "joy": "😄",
-}
-
-EMOTION_COLOR = {
-    "sadness": "#5B8FB9",
-    "anger": "#E4572E",
-    "love": "#E75480",
-    "surprise": "#F6C90E",
-    "fear": "#7D5BA6",
-    "joy": "#3AAA35",
-}
-
-
-# ------------------------------------------------------------------
-# Preprocessing - must exactly mirror the training notebook
-# ------------------------------------------------------------------
-def remove_punctuation(text: str) -> str:
-    return text.translate(str.maketrans("", "", string.punctuation))
-
-
-def remove_numbers(text: str) -> str:
-    return "".join(ch for ch in text if not ch.isdigit())
-
-
-def remove_non_ascii(text: str) -> str:
-    return "".join(ch for ch in text if ch.isascii())
-
-
-def remove_stopwords(text: str) -> str:
-    from nltk.tokenize import word_tokenize
-
-    tokens = word_tokenize(text)
-    return " ".join(tok for tok in tokens if tok not in STOP_WORDS)
-
-
-def preprocess(text: str) -> str:
-    text = text.lower()
-    text = remove_punctuation(text)
-    text = remove_numbers(text)
-    text = remove_non_ascii(text)
-    text = remove_stopwords(text)
-    return text
-
-
-def predict_emotion(raw_text: str):
-    cleaned = preprocess(raw_text)
-    vec = vectorizer.transform([cleaned])
-    pred_id = model.predict(vec)[0]
-    label = EMOTION_LABELS.get(pred_id, str(pred_id))
-
-    probs = None
-    if hasattr(model, "predict_proba"):
-        proba = model.predict_proba(vec)[0]
-        probs = {
-            EMOTION_LABELS.get(cls, str(cls)): p
-            for cls, p in zip(model.classes_, proba)
-        }
-    return label, probs, cleaned
-
-
-# ------------------------------------------------------------------
-# UI
-# ------------------------------------------------------------------
-st.title("🎭 Text Emotion Detector")
-st.write(
-    "Type a sentence and the model will predict the emotion behind it "
-    "(sadness, anger, love, surprise, fear, or joy)."
-)
-
-with st.expander("ℹ️ About this app"):
-    st.write(
-        "This app uses a **TF-IDF vectorizer + Logistic Regression** model "
-        "trained on ~16,000 labeled sentences. Text is lowercased, "
-        "stripped of punctuation, numbers, and non-ASCII characters, "
-        "and stopwords are removed before prediction — the same "
-        "pipeline used during training."
-    )
-
-text_input = st.text_area(
-    "Enter your text",
-    height=120,
-    placeholder="e.g. I can't believe how happy I feel today!",
-)
-
-col1, col2 = st.columns([1, 1])
-with col1:
-    predict_clicked = st.button("🔍 Detect Emotion", use_container_width=True)
-with col2:
-    clear_clicked = st.button("🗑️ Clear", use_container_width=True)
-
-if clear_clicked:
-    st.rerun()
-
-if predict_clicked:
-    if not text_input.strip():
-        st.warning("Please enter some text first.")
+if detect:
+    try:
+        label, scores = predict_emotion(pipeline, sentence)
+    except ValueError as exc:
+        st.warning(str(exc))
     else:
-        label, probs, cleaned = predict_emotion(text_input)
-        emoji = EMOTION_EMOJI.get(label, "")
-        color = EMOTION_COLOR.get(label, "#333333")
+        st.success(f"Predicted label: {label.title()}")
+        table = pd.DataFrame({"emotion": list(scores), "model score": list(scores.values())})
+        table = table.sort_values("model score", ascending=False)
+        st.bar_chart(table.set_index("emotion"))
+        st.dataframe(table.style.format({"model score": "{:.1%}"}), hide_index=True)
+        st.caption("Scores are the model's estimated class probabilities, not calibrated certainty. Mixed emotions, sarcasm, negation and unfamiliar language can be misclassified.")
 
-        st.markdown("### Result")
-        st.markdown(
-            f"""
-            <div style="
-                padding: 1.2rem;
-                border-radius: 0.75rem;
-                background-color: {color}22;
-                border: 2px solid {color};
-                text-align: center;
-                margin-bottom: 1rem;
-            ">
-                <span style="font-size: 2.5rem;">{emoji}</span><br>
-                <span style="font-size: 1.5rem; font-weight: 700; color: {color};">
-                    {label.upper()}
-                </span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        if probs:
-            st.markdown("#### Confidence by emotion")
-            probs_df = (
-                pd.DataFrame(
-                    {"emotion": list(probs.keys()), "confidence": list(probs.values())}
-                )
-                .sort_values("confidence", ascending=False)
-                .reset_index(drop=True)
-            )
-            st.bar_chart(probs_df.set_index("emotion"))
-            st.dataframe(
-                probs_df.style.format({"confidence": "{:.1%}"}),
-                use_container_width=True,
-                hide_index=True,
-            )
-
-        with st.expander("🔬 See preprocessed text used by the model"):
-            st.code(cleaned if cleaned else "(empty after preprocessing)")
-
-st.markdown("---")
-st.caption("Built with Streamlit • TF-IDF + Logistic Regression")
+with st.expander("Model and held-out evaluation"):
+    report = ROOT / "metrics.json"
+    if report.exists():
+        info = json.loads(report.read_text(encoding="utf-8"))
+        a, b = st.columns(2)
+        a.metric("Accuracy", f"{info['test']['accuracy']:.1%}")
+        b.metric("Macro F1", f"{info['test']['macro_f1']:.3f}")
+        st.write(f"Evaluated on {info['splits']['test']:,} held-out examples from the bundled dataset.")
+        st.caption("This is not an independent external benchmark.")
+    st.write("TF-IDF word unigrams and bigrams with a classifier selected on validation macro-F1. No NLTK downloads or external API calls.")
