@@ -27,7 +27,8 @@ def canonical(text):
 
 def load_dataset(path):
     rows = []
-    for line_number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+    source_text = path.read_text(encoding="utf-8-sig")
+    for line_number, line in enumerate(source_text.splitlines(), 1):
         text, sep, label = line.rpartition(";")
         label = label.strip()
         if not sep or not canonical(text) or label not in LABELS:
@@ -42,7 +43,7 @@ def load_dataset(path):
              "conflicting_rows_removed": int(df.key.isin(conflicts).sum()),
              "duplicate_rows_removed": len(df)-len(clean)-int(df.key.isin(conflicts).sum()),
              "class_counts": clean.label.value_counts().sort_index().to_dict(),
-             "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+             "sha256_normalized_lf": hashlib.sha256(source_text.encode("utf-8")).hexdigest()}
     return clean, audit
 
 

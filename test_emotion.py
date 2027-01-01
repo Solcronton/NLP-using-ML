@@ -1,6 +1,8 @@
 import json
 import math
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from emotion import ROOT, load_pipeline, predict_emotion
 from train import LABELS, load_dataset
@@ -32,10 +34,20 @@ class EmotionTests(unittest.TestCase):
         data, audit = load_dataset(ROOT / "train.txt")
         self.assertTrue(data.key.is_unique)
         result = json.loads((ROOT / "metrics.json").read_text())
-        self.assertEqual(result["dataset"]["sha256"], audit["sha256"])
+        self.assertEqual(result["dataset"]["sha256_normalized_lf"], audit["sha256_normalized_lf"])
         self.assertEqual(result["splits"]["refit_train_validation"] + result["splits"]["test"], len(data))
         self.assertEqual(sum(sum(row) for row in result["test"]["confusion_matrix"]), result["splits"]["test"])
         self.assertGreater(result["test"]["macro_f1"], result["test"]["majority_baseline_macro_f1"])
+
+    def test_cross_platform_dataset_digest(self):
+        with TemporaryDirectory() as temp:
+            unix = Path(temp) / "lf.txt"
+            windows = Path(temp) / "crlf.txt"
+            unix.write_bytes(b"i feel happy;joy\ni feel sad;sadness\n")
+            windows.write_bytes(b"i feel happy;joy\r\ni feel sad;sadness\r\n")
+            _, first = load_dataset(unix)
+            _, second = load_dataset(windows)
+            self.assertEqual(first["sha256_normalized_lf"], second["sha256_normalized_lf"])
 
     def test_streamlit(self):
         from streamlit.testing.v1 import AppTest

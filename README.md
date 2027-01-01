@@ -62,7 +62,7 @@ The balanced logistic regression was selected by validation macro-F1 and refit o
 | Majority-class baseline | 33.5% | 0.084 |
 | Selected pipeline | **87.8%** | **0.847** |
 
-Weighted F1: 0.879. See [metrics.json](metrics.json) for the complete class report, confusion matrix, data SHA-256, split counts, and version. Joy and love are frequently confused (53 joy examples predicted love and 33 love examples predicted joy). Surprise has the smallest class support and lowest F1. These results reflect this specific dataset and evaluation only.
+Weighted F1: 0.879. See [metrics.json](metrics.json) for the complete class report, confusion matrix, data SHA-256 normalized to UTF-8 with LF line endings (portable across Windows and Linux), split counts, and version. Joy and love are frequently confused (53 joy examples predicted love and 33 love examples predicted joy). Surprise has the smallest class support and lowest F1. These results reflect this specific dataset and evaluation only.
 
 ## How it works
 
@@ -80,7 +80,7 @@ The app and notebook use the same saved scikit-learn pipeline. Negation and cont
 - `emotion_pipeline.joblib`: fitted TF-IDF and classifier artifact
 - `metrics.json`: reproducible experiment report
 - `NLP.ipynb`: walkthrough using the shared workflow
-- `test_emotion.py`: five regression tests including Streamlit interaction
+- `test_emotion.py`: six regression tests including Streamlit interaction
 - `requirements.txt`: pinned runtime dependencies
 - `train.txt`: original bundled data
 
